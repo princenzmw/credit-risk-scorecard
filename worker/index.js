@@ -81,4 +81,21 @@ export default {
     // Pass through directly to origin (Northflank)
     return fetch(request);
   },
+
+  async scheduled(event, env, ctx) {
+    const ping = async () => {
+      try {
+        const res = await fetch("https://credio.nzamuwe.com/_stcore/health", {
+          headers: { "User-Agent": "credio-keepalive/1.0" },
+        });
+        console.log(`credio keepalive status=${res.status}`);
+        if (!res.ok) {
+          console.error(`credio keepalive unhealthy: HTTP ${res.status}`);
+        }
+      } catch (err) {
+        console.error("credio keepalive failed:", err);
+      }
+    };
+    ctx.waitUntil(ping());
+  },
 };
