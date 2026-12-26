@@ -6,4 +6,4 @@ scikit-learn==1.8.0
 matplotlib==3.10.8
 joblib==1.5.3
 tabulate==0.10.0
-streamlit>=1.40,<2
+streamlit==1.65.0
