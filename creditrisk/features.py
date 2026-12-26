@@ -89,8 +89,16 @@ class CreditFeatureBuilder(BaseEstimator, TransformerMixin):
         # When income is missing DebtRatio holds a huge absolute figure, so the
         # model also receives income_missing to tell the two regimes apart.
         out["debt_ratio_log"] = np.log1p(X["DebtRatio"].fillna(0.0).clip(0, self.caps_["DebtRatio"]))
-        out["open_credit_lines"] = X["NumberOfOpenCreditLinesAndLoans"].clip(0, self.caps_["NumberOfOpenCreditLinesAndLoans"])
-        out["real_estate_loans"] = X["NumberRealEstateLoansOrLines"].clip(0, self.caps_["NumberRealEstateLoansOrLines"])
+        out["open_credit_lines"] = (
+            pd.to_numeric(X["NumberOfOpenCreditLinesAndLoans"], errors="coerce")
+            .fillna(0.0)
+            .clip(0, self.caps_["NumberOfOpenCreditLinesAndLoans"])
+        )
+        out["real_estate_loans"] = (
+            pd.to_numeric(X["NumberRealEstateLoansOrLines"], errors="coerce")
+            .fillna(0.0)
+            .clip(0, self.caps_["NumberRealEstateLoansOrLines"])
+        )
 
         late = X[C.PAST_DUE_COLS].fillna(0.0).clip(0, C.PAST_DUE_CAP)
         out["late_30_59"] = late["NumberOfTime30-59DaysPastDueNotWorse"]

@@ -45,3 +45,15 @@ def test_occlusion_zero_when_row_equals_reference():
     contrib = occlusion_contributions(model, row, ref)
     assert np.allclose(contrib.values, 0.0, atol=1e-12)
     assert set(contrib.index) == set(C.RAW_FEATURES)
+
+
+def test_saved_artifact_loads_and_handles_missing_credit_counts():
+    from creditrisk.predict import load_artifacts
+
+    art = load_artifacts(C.MODELS_DIR)
+    row = make_synthetic(5)[C.RAW_FEATURES].head(1).copy()
+    row["NumberOfOpenCreditLinesAndLoans"] = np.nan
+    row["NumberRealEstateLoansOrLines"] = np.nan
+    out = score_dataframe(art["model"], row, float(art["threshold"]["threshold"]))
+    assert 0.0 <= float(out["pd"].iloc[0]) <= 1.0
+    assert out["decision"].iloc[0] in {"Approve", "Decline / review"}

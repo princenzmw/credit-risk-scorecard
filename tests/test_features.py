@@ -50,3 +50,14 @@ def test_extreme_values_are_capped_and_invalid_age_imputed():
     out = fb.transform(row)
     assert out["utilization"].iloc[0] <= fb.caps_["RevolvingUtilizationOfUnsecuredLines"]
     assert out["age"].iloc[0] == fb.age_median_
+
+
+def test_missing_or_non_numeric_credit_counts_default_to_zero():
+    df, fb = _fit()
+    row = df[C.RAW_FEATURES].head(1).copy()
+    row["NumberOfOpenCreditLinesAndLoans"] = np.nan
+    row["NumberRealEstateLoansOrLines"] = "bad"
+    out = fb.transform(row)
+    assert out["open_credit_lines"].iloc[0] == 0.0
+    assert out["real_estate_loans"].iloc[0] == 0.0
+    assert not out.isna().any().any()
