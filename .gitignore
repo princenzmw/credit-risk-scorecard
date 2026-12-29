@@ -9,3 +9,4 @@ venv/
 # Raw data is never committed (see data/README.md)
 data/raw/*
 !data/raw/.gitkeep
+.wrangler/
